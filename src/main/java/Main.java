@@ -59,7 +59,7 @@ public class Main extends PApplet {
             fill(255);
             textSize(40);
             text("Component 1 (click 1)", 50, 50);
-            text("Component 2 (WILL NOT RUN)", 50, 150);
+            text("Component 2 (click 2)", 50, 150);
         }
         if (currentState == Program_State.Comp1) {
             component1.draw();
@@ -68,6 +68,19 @@ public class Main extends PApplet {
             component2.draw();
         }
 
+    }
 
+    public void mousePressed() {
+        if(currentState == Program_State.Comp2) {
+
+            component2.mousePressed(mouseX, mouseY);
+        }
+    }
+
+    public void mouseReleased() {
+        if(currentState == Program_State.Comp2) {
+
+            component2.mouseReleased();
+        }
     }
 }

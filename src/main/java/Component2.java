@@ -1,22 +1,59 @@
 import processing.core.PApplet;
+import processing.sound.Sound;
 
 import java.util.ArrayList;
 
 public class Component2 {
 
     private PApplet p;
+    private ArrayList<SoundObject> soundObjects;
+
 
     public Component2(PApplet p) {
         this.p = p;
         p.background(0);
         p.stroke(255,255,255);
+        soundObjects = new ArrayList<SoundObject>();
     }
+
 
     public void handleKeyPressed(char key) {
 
     }
 
-    public void draw() {
+    public void mousePressed(int xPos, int yPos) {
+        for(int i = 0; i < soundObjects.size(); i++) {
+            SoundObject cur = soundObjects.get(i);
+            if(xPos > (cur.getxPos() - cur.getSize()) && xPos < (cur.getxPos() + cur.getSize())) {
+                if(yPos > (cur.getyPos() - cur.getSize()) && yPos < (cur.getyPos() + cur.getSize())) {
+                    cur.setDragging(true);
+                    return;
+                }
+            }
+        }
+        soundObjects.add(new SoundObject(xPos, yPos, p));
+    }
 
+    public void mouseReleased() {
+        for(int i = 0; i < soundObjects.size(); i++) {
+            SoundObject cur = soundObjects.get(i);
+
+            if(cur.getDragging()) {
+                cur.setDragging(false);
+            }
+        }
+    }
+
+
+    public void draw() {
+        p.background(0);
+        drawSoundObjects();
+    }
+
+    public void drawSoundObjects() {
+        for(int i = 0; i < soundObjects.size(); i++) {
+            SoundObject cur = soundObjects.get(i);
+            cur.draw();
+        }
     }
 }
