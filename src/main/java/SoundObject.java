@@ -30,29 +30,17 @@ public class SoundObject {
     }
 
     public void draw() {
+        updatePosition();
         if(dragging) {
-            targetX = p.mouseX;
-            targetY = p.mouseY;
-            firstGlow = 50;
-            secondGlow = 30;
-            objectOpacity = 255;
+            updateSelectingGlow();
         }
-
-        xPos += 0.1f * (targetX - xPos);
-        yPos += 0.1f * (targetY - yPos);
 
         if(!dragging) {
-            firstGlow = 30;
-            secondGlow = 20;
-            objectOpacity = 200;
+            resetGlow();
         }
 
 
-        if(shape.equals("circle")) {
-            addGlowEffect();
-            p.fill(255, objectOpacity);
-            p.circle(xPos, yPos, size);
-        }
+        drawNewObject();
     }
 
     public void addGlowEffect() {
@@ -61,6 +49,7 @@ public class SoundObject {
         p.circle(xPos, yPos, size*2);
         p.fill(255, firstGlow);
         p.circle(xPos, yPos, (float) (size*1.5));
+        
     }
 
     public int getSize() {
@@ -81,6 +70,42 @@ public class SoundObject {
 
     public boolean getDragging() {
         return dragging;
+    }
+
+    public void updatePosition() {
+        if(dragging) {
+            targetX = p.mouseX;
+            targetY = p.mouseY;
+
+        }
+
+        xPos += 0.1f * (targetX - xPos);
+        yPos += 0.1f * (targetY - yPos);
+
+
+    }
+
+    public void drawNewObject() {
+        if(shape.equals("circle")) {
+            addGlowEffect();
+            p.fill(255, objectOpacity);
+            p.circle(xPos, yPos, size);
+        }
+    }
+
+    public void updateSelectingGlow() {
+        if(dragging) {
+            float pulse = (PApplet.sin(p.frameCount * 0.1f) + 1) / 2;
+            firstGlow = 30 + (pulse * 80);
+            secondGlow = 20 + (pulse * 80);
+            objectOpacity = 255;
+        }
+    }
+
+    public void resetGlow() {
+        firstGlow = 30;
+        secondGlow = 20;
+        objectOpacity = 200;
     }
 
 }
