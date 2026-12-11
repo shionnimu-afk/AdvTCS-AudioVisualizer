@@ -18,6 +18,7 @@ public class SoundObject {
     private float firstGlow;
     private float secondGlow;
 
+
     public SoundObject(int xPos, int yPos, PApplet p) {
         shape = "circle";
         this.xPos = xPos;

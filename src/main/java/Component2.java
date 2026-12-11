@@ -1,5 +1,6 @@
 import processing.core.PApplet;
 import processing.sound.Sound;
+import processing.sound.SoundFile;
 
 import java.util.ArrayList;
 
@@ -12,12 +13,16 @@ public class Component2 {
     private int cellHeight = 120;
     private int cellWidth = 140;
 
+    private SoundFile kick;
+    private SoundFile hihat;
+
 
     public Component2(PApplet p) {
         this.p = p;
         p.background(0);
         p.stroke(255,255,255);
         soundObjects = new ArrayList<SoundObject>();
+        kick = new SoundFile(p, "kickdrumv1.wav");
     }
 
 
@@ -35,7 +40,11 @@ public class Component2 {
                 }
             }
         }
-        soundObjects.add(new SoundObject(xPos, yPos, p));
+        SoundObject temp = new SoundObject(xPos, yPos, p);
+        soundObjects.add(temp);
+
+        kick.play();
+
     }
 
     public void mouseReleased() {
