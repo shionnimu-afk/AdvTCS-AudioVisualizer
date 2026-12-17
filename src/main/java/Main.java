@@ -27,6 +27,8 @@ public class Main extends PApplet {
     public void setup() {
         background(0);
       //  noCursor();
+        println(width);
+        println(height);
     }
 
 

@@ -8,13 +8,12 @@ public class Component2 {
 
     private PApplet p;
     private ArrayList<SoundObject> soundObjects;
-    private int gridNumRows = 6;
-    private int gridNumCols = 8;
-    private int cellHeight = 120;
-    private int cellWidth = 140;
+
+    private int columnWidth = 120;
 
     private SoundFile kick;
     private SoundFile hihat;
+
 
 
     public Component2(PApplet p) {

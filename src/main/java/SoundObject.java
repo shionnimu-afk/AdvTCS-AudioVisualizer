@@ -18,6 +18,8 @@ public class SoundObject {
     private float firstGlow;
     private float secondGlow;
 
+    private int columnWidth = 125;
+
 
     public SoundObject(int xPos, int yPos, PApplet p) {
         shape = "circle";
@@ -37,11 +39,12 @@ public class SoundObject {
         }
 
         if(!dragging) {
+            snapToColumn();
             resetGlow();
         }
 
 
-        drawNewObject();
+        drawObject();
     }
 
     public void addGlowEffect() {
@@ -86,7 +89,7 @@ public class SoundObject {
 
     }
 
-    public void drawNewObject() {
+    public void drawObject() {
         if(shape.equals("circle")) {
             addGlowEffect();
             p.fill(255, objectOpacity);
@@ -107,6 +110,11 @@ public class SoundObject {
         firstGlow = 30;
         secondGlow = 20;
         objectOpacity = 200;
+    }
+
+    public void snapToColumn() {
+        int column = (int)(xPos/columnWidth);
+        targetX = columnWidth*column + columnWidth/2;
     }
 
 }
