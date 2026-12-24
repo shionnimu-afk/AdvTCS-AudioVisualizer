@@ -15,6 +15,7 @@ public class Main extends PApplet {
     private Component2 component2;
     private Program_State currentState = Program_State.Main_Menu;
 
+
     public static void main(String[] args) {
         PApplet.main("Main");
     }
@@ -82,8 +83,8 @@ public class Main extends PApplet {
 
     public void mouseReleased() {
         if(currentState == Program_State.Comp2) {
-
             component2.mouseReleased();
         }
     }
+
 }

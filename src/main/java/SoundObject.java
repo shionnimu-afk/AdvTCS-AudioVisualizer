@@ -3,9 +3,10 @@ import processing.core.PApplet;
 public class SoundObject {
 
     private PApplet p;
+    private Instrument instrument;
 
     private String shape;
-    private int size = 35;
+    private int size = 30;
 
     private float xPos;
     private float yPos;
@@ -18,7 +19,8 @@ public class SoundObject {
     private float firstGlow;
     private float secondGlow;
 
-    private int columnWidth = 125;
+    private int columnWidth = 90;
+    private int column;
 
 
     public SoundObject(int xPos, int yPos, PApplet p) {
@@ -30,6 +32,8 @@ public class SoundObject {
         objectOpacity = 255;
         firstGlow = 30;
         secondGlow = 20;
+        column = (int)(p.mouseX/columnWidth);
+
     }
 
     public void draw() {
@@ -39,7 +43,6 @@ public class SoundObject {
         }
 
         if(!dragging) {
-            snapToColumn();
             resetGlow();
         }
 
@@ -49,10 +52,14 @@ public class SoundObject {
 
     public void addGlowEffect() {
         p.noStroke();
-        p.fill(255, secondGlow);
-        p.circle(xPos, yPos, size*2);
-        p.fill(255, firstGlow);
-        p.circle(xPos, yPos, (float) (size*1.5));
+        int numRings = 6;
+
+        for(int i = numRings; i > 0; i--) {
+            float glowRingSize = size + (i * 8);
+            float glowAmount = ((numRings - i) * 5) + 8;
+            p.fill(255, glowAmount);
+            p.circle(xPos, yPos, glowRingSize);
+        }
         
     }
 
@@ -70,6 +77,9 @@ public class SoundObject {
 
     public void setDragging(boolean dragging) {
         this.dragging = dragging;
+        if(!dragging) {
+            snapToColumn();
+        }
     }
 
     public boolean getDragging() {
@@ -103,6 +113,7 @@ public class SoundObject {
             firstGlow = 30 + (pulse * 80);
             secondGlow = 20 + (pulse * 80);
             objectOpacity = 255;
+            System.out.println(column);
         }
     }
 
@@ -113,8 +124,12 @@ public class SoundObject {
     }
 
     public void snapToColumn() {
-        int column = (int)(xPos/columnWidth);
+        column = (int)(targetX/columnWidth);
         targetX = columnWidth*column + columnWidth/2;
+    }
+
+    public int getColumn() {
+        return column;
     }
 
 }
