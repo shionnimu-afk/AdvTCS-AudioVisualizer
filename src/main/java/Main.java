@@ -76,7 +76,6 @@ public class Main extends PApplet {
 
     public void mousePressed() {
         if(currentState == Program_State.Comp2) {
-
             component2.mousePressed(mouseX, mouseY);
         }
     }

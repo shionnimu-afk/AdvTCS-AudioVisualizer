@@ -22,17 +22,32 @@ public class SoundObject {
     private int columnWidth = 90;
     private int column;
 
+    private float color;
 
-    public SoundObject(int xPos, int yPos, PApplet p) {
+    private float playedTime;
+
+    private float saturation;
+    private float brightness;
+    private float displaySize;
+
+
+    public SoundObject(float xPos, float yPos, PApplet p, Instrument instrument, float color) {
         shape = "circle";
         this.xPos = xPos;
         this.yPos = yPos;
         this.p = p;
-        dragging = true;
+        dragging = false;
         objectOpacity = 255;
         firstGlow = 30;
         secondGlow = 20;
         column = (int)(p.mouseX/columnWidth);
+        this.instrument = instrument;
+        this.color = color;
+
+        targetX = xPos;
+        targetY = yPos;
+
+        snapToColumn();
 
     }
 
@@ -46,7 +61,6 @@ public class SoundObject {
             resetGlow();
         }
 
-
         drawObject();
     }
 
@@ -55,9 +69,9 @@ public class SoundObject {
         int numRings = 6;
 
         for(int i = numRings; i > 0; i--) {
-            float glowRingSize = size + (i * 8);
+            float glowRingSize = displaySize + (i * 8);
             float glowAmount = ((numRings - i) * 5) + 8;
-            p.fill(255, glowAmount);
+            p.fill(color, saturation, brightness, glowAmount);
             p.circle(xPos, yPos, glowRingSize);
         }
         
@@ -100,11 +114,26 @@ public class SoundObject {
     }
 
     public void drawObject() {
-        if(shape.equals("circle")) {
-            addGlowEffect();
-            p.fill(255, objectOpacity);
-            p.circle(xPos, yPos, size);
+        p.pushStyle();
+        p.colorMode(PApplet.HSB, 360, 100, 100, 255);
+
+
+        displaySize = size;
+        saturation = 80;
+        brightness = 80;
+
+        if(p.millis() - playedTime < 200) {
+            saturation = 40;
+            brightness = 100;
+            displaySize = size + 10;
         }
+
+        addGlowEffect();
+
+        p.fill(color, saturation, brightness, objectOpacity);
+            p.circle(xPos, yPos, displaySize);
+
+            p.popStyle();
     }
 
     public void updateSelectingGlow() {
@@ -130,6 +159,19 @@ public class SoundObject {
 
     public int getColumn() {
         return column;
+    }
+
+    public Instrument getInstrument() {
+        return instrument;
+    }
+
+    public SoundObject copy(float x, float y) {
+        SoundObject copy = new SoundObject(x, y, p, getInstrument(), color);
+        return copy;
+    }
+
+    public void playback() {
+        playedTime = p.millis();
     }
 
 }

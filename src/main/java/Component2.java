@@ -1,4 +1,5 @@
 import processing.core.PApplet;
+import processing.core.PShape;
 import processing.sound.Sound;
 import processing.sound.SoundFile;
 
@@ -23,6 +24,7 @@ public class Component2 {
     private CreationHub hub;
 
     private Instrument[] instruments;
+    private InstrumentSelector selector;
 
     private ArrayList<ArrayList<SoundObject>> columns;
 
@@ -31,7 +33,18 @@ public class Component2 {
     private float columnStepDuration;
     private float nextStep;
 
+    private int initialTime;
+
     private boolean isPlaying;
+    private boolean currentlyDragging;
+    private boolean currentlyCreatingSelector;
+
+    private float selectorHoldX;
+    private float selectorHoldY;
+
+    private ArrayList<SoundObject> savedObjects;
+
+    private PShape trashIcon;
 
 
 
@@ -43,6 +56,8 @@ public class Component2 {
         soundObjects = new ArrayList<SoundObject>();
         columns = new ArrayList<ArrayList<SoundObject>>();
         isPlaying = false;
+        currentlyDragging = false;
+        currentlyCreatingSelector = false;
 
         for(int i = 0; i < numColumns; i++) {
             ArrayList<SoundObject> column = new ArrayList<SoundObject>();
@@ -62,9 +77,14 @@ public class Component2 {
         pad = new SoundFile(p, "padchordv1.wav");
         whoosh = new SoundFile(p, "techwhooshv1.wav");
 
-        InstrumentSelector selector = new InstrumentSelector(p);
+        selector = new InstrumentSelector(p);
 
         hub = new CreationHub(p);
+
+        savedObjects = new ArrayList<SoundObject>();
+
+        trashIcon = p.loadShape("deleteicon.svg");
+
 
     }
 
@@ -80,41 +100,85 @@ public class Component2 {
     }
 
     public void mousePressed(int xPos, int yPos) {
+
+        if(selector.isOpen()) {
+            return;
+        }
+
         for(int i = 0; i < soundObjects.size(); i++) {
             SoundObject cur = soundObjects.get(i);
             if(xPos > (cur.getxPos() - cur.getSize()) && xPos < (cur.getxPos() + cur.getSize())) {
                 if(yPos > (cur.getyPos() - cur.getSize()) && yPos < (cur.getyPos() + cur.getSize())) {
                     cur.setDragging(true);
+                    currentlyDragging = true;
                     return;
                 }
             }
         }
 
-        SoundObject temp = new SoundObject(xPos, yPos, p);
-        soundObjects.add(temp);
-        columns.get(temp.getColumn()).add(temp);
-
-       // kick.play();
+        if(!selector.isOpen() && !currentlyDragging && !currentlyCreatingSelector) {
+            initialTime = p.millis();
+            currentlyCreatingSelector = true;
+            selectorHoldX = xPos;
+            selectorHoldY = yPos;
+        }
 
     }
 
     public void mouseReleased() {
+
+        if(selector.isOpen()) {
+            selector.select();
+            if(selector.getSelectedInstrument() != null) {
+                SoundObject obj = new SoundObject(selector.getXPos(), selector.getYPos(), p, selector.getSelectedInstrument(), selector.getColor());
+                soundObjects.add(obj);
+                columns.get(obj.getColumn()).add(obj);
+                savedObjects.add(obj.copy(0,0));
+            }
+            return;
+        }
+
+        if(p.mouseX >= 0 && p.mouseX <= 80) {
+            if(p.mouseY >= 820 && p.mouseY <= 900) {
+                if(currentlyDragging) {
+                    for(SoundObject obj : soundObjects) {
+                        if(obj.getDragging()) {
+                            soundObjects.remove(obj);
+                            columns.get(obj.getColumn()).remove(obj);
+                            currentlyDragging = false;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
         for(int i = 0; i < soundObjects.size(); i++) {
             SoundObject cur = soundObjects.get(i);
 
             if(cur.getDragging()) {
                 cur.setDragging(false);
+                currentlyDragging = false;
             }
         }
+        currentlyCreatingSelector = false;
+
+
     }
 
 
     public void draw() {
         p.background(0);
         drawSoundObjects();
-        updateColumns();
         drawHub();
+        if(selector.isOpen()) {
+            selector.draw();
+        }
+        updateColumns();
         updateSequencer();
+        updateSelectorCreation();
+        drawTrashcan();
+
     }
 
     public void drawSoundObjects() {
@@ -155,6 +219,9 @@ public class Component2 {
                 currentColumn = 0;
             }
             nextStep += columnStepDuration;
+            if(p.millis() >= nextStep) {
+                nextStep = p.millis() + columnStepDuration; // write on notebook as bug fix
+            }
         }
 
     }
@@ -162,7 +229,48 @@ public class Component2 {
     public void playColumn(int colNum) {
         ArrayList<SoundObject> column = columns.get(colNum);
         for(SoundObject obj : column) {
-            whoosh.play(); // change later once each object has an instrument
+            switch(obj.getInstrument()) {
+                case KICK:
+                    kick.play();
+                    break;
+                case HIHAT:
+                    hihat.play();
+                    break;
+                case SNARE:
+                    snare.play();
+                    break;
+                case CLAP:
+                    clap.play();
+                    break;
+                case BASS:
+                    bass.play();
+                    break;
+                case SYNTH:
+                    synth.play();
+                    break;
+                case PAD:
+                    pad.play();
+                    break;
+                case WHOOSH:
+                    whoosh.play();
+                    break;
+            }
+            obj.playback();
         }
+    }
+
+    public void updateSelectorCreation() {
+        if(!currentlyCreatingSelector) {
+            return;
+        }
+        if(p.millis() > initialTime + 1000) {
+            selector.open(selectorHoldX, selectorHoldY);
+            currentlyCreatingSelector = false;
+        }
+    }
+
+    public void drawTrashcan() {
+        p.shapeMode(PApplet.CENTER);
+        p.shape(trashIcon, 40, 860, 50, 50);
     }
 }
