@@ -12,14 +12,17 @@ public class Component2 {
 
     private int numColumns = 16;
 
-    private SoundFile kick;
-    private SoundFile hihat;
-    private SoundFile snare;
-    private SoundFile clap;
-    private SoundFile bass;
-    private SoundFile synth;
-    private SoundFile pad;
-    private SoundFile whoosh;
+    private SoundFile[] kicks = new SoundFile[8];
+    private SoundFile[] hihats = new SoundFile[8];
+    private SoundFile[] snares = new SoundFile[8];
+
+    private SoundFile[] claps = new SoundFile[16];
+
+    private SoundFile[] basses = new SoundFile[8];
+    private SoundFile[] synths = new SoundFile[16];
+    private SoundFile[] pads = new SoundFile[16];
+    private SoundFile[] whooshes = new SoundFile[16];
+    private SoundFile clap2;
 
     private CreationHub hub;
 
@@ -44,7 +47,26 @@ public class Component2 {
 
     private ArrayList<SoundObject> savedObjects;
 
+    private Instrument previousHoveredInstrument;
+
     private PShape trashIcon;
+
+    // dock instance variables
+
+    private float tileSize = 50;
+    private float gap = 10;
+    private float startX = 1360;
+    private float tileY = 835;
+    private int dockNum = 0;
+
+    private SoundObject selectedObject;
+    private float pressX;
+    private float pressY;
+    ObjectSettings objectSettings;
+    private boolean settingsOpen;
+    private boolean draggingVolume = false;
+
+    private int counter;
 
 
 
@@ -64,24 +86,54 @@ public class Component2 {
             columns.add(column);
         }
 
+        counter = 0;
+
         columnStepDuration = 60000f/bpm;
         nextStep = p.millis();
 
 
-        kick = new SoundFile(p, "kickdrumv1.wav");
-        hihat = new SoundFile(p, "hihatclosedv1.wav");
-        snare = new SoundFile(p, "snarev1.wav");
-        clap = new SoundFile(p, "clapv1.wav");
-        bass = new SoundFile(p, "bassv1.wav");
-        synth = new SoundFile(p, "synthC4v1.wav");
-        pad = new SoundFile(p, "padchordv1.wav");
-        whoosh = new SoundFile(p, "techwhooshv1.wav");
+        for(int i = 0; i < kicks.length; i++) {
+            kicks[i] = new SoundFile(p, "kickdrumv1.wav");
+        }
+
+        for(int i = 0; i < hihats.length; i++) {
+            hihats[i] = new SoundFile(p, "hihatclosedv1.wav");
+        }
+
+        for(int i = 0; i < snares.length; i++) {
+            snares[i] = new SoundFile(p, "snarev1.wav");
+        }
+
+        for(int i = 0; i < claps.length; i++) {
+            claps[i] = new SoundFile(p, "clapv1.wav");
+        }
+
+        for(int i = 0; i < basses.length; i++) {
+            basses[i] = new SoundFile(p, "bassv1.wav");
+        }
+
+        for(int i = 0; i < synths.length; i++) {
+            synths[i] = new SoundFile(p, "synthC4v1.wav");
+        }
+
+        for(int i = 0; i < pads.length; i++) {
+            pads[i] = new SoundFile(p, "padchordv1.wav");
+        }
+
+        for(int i = 0; i < whooshes.length; i++) {
+            whooshes[i] = new SoundFile(p, "techwhooshv1.wav");
+        }
+
+        clap2 = new SoundFile(p, "clapv1.wav");
 
         selector = new InstrumentSelector(p);
 
         hub = new CreationHub(p);
 
         savedObjects = new ArrayList<SoundObject>();
+
+        objectSettings = new ObjectSettings(p);
+        settingsOpen = false;
 
         trashIcon = p.loadShape("deleteicon.svg");
 
@@ -105,12 +157,39 @@ public class Component2 {
             return;
         }
 
+        if(objectSettings.isOpen()) {
+            if(objectSettings.mouseOnSettings()) {
+                if(objectSettings.mouseOnVolume()) {
+                    draggingVolume = true;
+                }
+                return;
+            }
+            objectSettings.close();
+            draggingVolume = false;
+        }
+
+        for(int i = 0; i < savedObjects.size(); i++) {
+            float x = startX - i * (tileSize + gap);
+            if(xPos >= x && xPos <= x + tileSize) {
+                if(yPos >= tileY && yPos <= tileY + tileSize) {
+                    SoundObject obj = savedObjects.get(i);
+                    SoundObject copy = obj.copy(xPos, yPos);
+                    soundObjects.add(copy);
+                    columns.get(copy.getColumn()).add(copy);
+                    copy.setDragging(true);
+                    currentlyDragging = true;
+                    return;
+                }
+            }
+        }
+
         for(int i = 0; i < soundObjects.size(); i++) {
             SoundObject cur = soundObjects.get(i);
             if(xPos > (cur.getxPos() - cur.getSize()) && xPos < (cur.getxPos() + cur.getSize())) {
                 if(yPos > (cur.getyPos() - cur.getSize()) && yPos < (cur.getyPos() + cur.getSize())) {
-                    cur.setDragging(true);
-                    currentlyDragging = true;
+                    selectedObject = cur;
+                    pressX = xPos;
+                    pressY = yPos;
                     return;
                 }
             }
@@ -133,10 +212,24 @@ public class Component2 {
                 SoundObject obj = new SoundObject(selector.getXPos(), selector.getYPos(), p, selector.getSelectedInstrument(), selector.getColor());
                 soundObjects.add(obj);
                 columns.get(obj.getColumn()).add(obj);
-                savedObjects.add(obj.copy(0,0));
+                if(dockNum < 8) {
+                    savedObjects.add(obj.copy(0, 0));
+                }
+                dockNum++;
             }
             return;
         }
+
+        if(objectSettings.isOpen() && draggingVolume) {
+            draggingVolume = false;
+            return;
+        }
+
+        if(selectedObject != null && !currentlyDragging) {
+            objectSettings.open(selectedObject);
+            settingsOpen = true;
+        }
+        selectedObject = null;
 
         if(p.mouseX >= 0 && p.mouseX <= 80) {
             if(p.mouseY >= 820 && p.mouseY <= 900) {
@@ -162,8 +255,6 @@ public class Component2 {
             }
         }
         currentlyCreatingSelector = false;
-
-
     }
 
 
@@ -173,12 +264,21 @@ public class Component2 {
         drawHub();
         if(selector.isOpen()) {
             selector.draw();
+            playInstrument();
+        }
+        else {
+            previousHoveredInstrument = null;
         }
         updateColumns();
         updateSequencer();
         updateSelectorCreation();
         drawTrashcan();
-
+        drawDock();
+        checkDragging();
+        if(objectSettings.isOpen() && draggingVolume) {
+            objectSettings.updateVolume();
+        }
+        objectSettings.draw();
     }
 
     public void drawSoundObjects() {
@@ -229,32 +329,7 @@ public class Component2 {
     public void playColumn(int colNum) {
         ArrayList<SoundObject> column = columns.get(colNum);
         for(SoundObject obj : column) {
-            switch(obj.getInstrument()) {
-                case KICK:
-                    kick.play();
-                    break;
-                case HIHAT:
-                    hihat.play();
-                    break;
-                case SNARE:
-                    snare.play();
-                    break;
-                case CLAP:
-                    clap.play();
-                    break;
-                case BASS:
-                    bass.play();
-                    break;
-                case SYNTH:
-                    synth.play();
-                    break;
-                case PAD:
-                    pad.play();
-                    break;
-                case WHOOSH:
-                    whoosh.play();
-                    break;
-            }
+            playSound(obj);
             obj.playback();
         }
     }
@@ -269,8 +344,125 @@ public class Component2 {
         }
     }
 
+    public void drawDock() {
+            p.pushStyle();
+            for (int i = 0; i < savedObjects.size(); i++) {
+                SoundObject obj = savedObjects.get(i);
+                float x = startX - i * (gap + tileSize);
+                p.colorMode(PApplet.HSB, 360, 100, 100, 255);
+                p.fill(obj.getColor(), 80, 100);
+                p.rect(x, tileY, tileSize, tileSize, 5);
+            }
+            p.popStyle();
+    }
+
+    public void playInstrument() {
+        Instrument hovered = selector.getHoveredInstrument();
+        if(hovered != null && hovered != previousHoveredInstrument) {
+            playSound(hovered);
+        }
+        previousHoveredInstrument = hovered;
+    }
+
+    public void playSound(Instrument instrument) {
+        playSound(instrument, 1.0f, 0.5f);
+    }
+
+    public void playSound(SoundObject obj) {
+        float rate = PApplet.pow(2, obj.getPitch() / 12f);
+        System.out.println(obj.getVolume());
+        playSound(obj.getInstrument(), rate, (obj.getVolume() * obj.getVolume()));
+    }
+
+    public void playSound(Instrument instrument, float rate, float volume) {
+        switch(instrument) {
+            case KICK:
+                for(SoundFile kick : kicks) {
+                    if(!kick.isPlaying()) {
+                        kick.play(rate, volume);
+                        kick.amp(volume);
+                        break;
+                    }
+                }
+                break;
+            case HIHAT:
+                for(SoundFile hihat : hihats) {
+                    if(!hihat.isPlaying()) {
+                        hihat.play(rate, volume);
+                        hihat.amp(volume);
+                        break;
+                    }
+                }
+                break;
+            case SNARE:
+                for(SoundFile snare : snares) {
+                    if(!snare.isPlaying()) {
+                        snare.play(rate, volume);
+                        snare.amp(volume);
+                        break;
+                    }
+                }
+                break;
+            case CLAP:
+                for(SoundFile clap : claps) {
+                    if(!clap.isPlaying()) {
+                        clap.play(rate, volume);
+                        clap.amp(volume);
+                        break;
+                    }
+                }
+                break;
+            case BASS:
+                for(SoundFile bass : basses) {
+                    if(!bass.isPlaying()) {
+                        bass.play(rate, volume);
+                        bass.amp(volume);
+                        break;
+                    }
+                }
+                break;
+            case SYNTH:
+                for(SoundFile synth : synths) {
+                    if(!synth.isPlaying()) {
+                        synth.play(rate, volume);
+                        synth.amp(volume);
+                        break;
+                    }
+                }
+                break;
+            case PAD:
+                for(SoundFile pad : pads) {
+                    if(!pad.isPlaying()) {
+                        pad.play(rate, volume);
+                        pad.amp(volume);
+                        break;
+                    }
+                }
+                break;
+            case WHOOSH:
+                for(SoundFile whoosh : whooshes) {
+                    if(!whoosh.isPlaying()) {
+                        whoosh.play(rate, volume);
+                        whoosh.amp(volume);
+                        break;
+                    }
+                }
+                break;
+        }
+    }
+
     public void drawTrashcan() {
         p.shapeMode(PApplet.CENTER);
         p.shape(trashIcon, 40, 860, 50, 50);
+    }
+
+    public void checkDragging() {
+        if(selectedObject != null && p.mousePressed && !currentlyDragging) {
+            float distance = PApplet.dist(pressX, pressY, p.mouseX, p.mouseY);
+            if(distance > 10) {
+                selectedObject.setDragging(true);
+                currentlyDragging = true;
+            }
+        }
     }
 }

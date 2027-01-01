@@ -24,11 +24,18 @@ public class SoundObject {
 
     private float color;
 
+    private float pulse;
+
     private float playedTime;
 
     private float saturation;
     private float brightness;
     private float displaySize;
+
+    private float pitch;
+    private float volume;
+
+    private boolean[] subdivisions = new boolean[4];
 
 
     public SoundObject(float xPos, float yPos, PApplet p, Instrument instrument, float color) {
@@ -48,6 +55,10 @@ public class SoundObject {
         targetY = yPos;
 
         snapToColumn();
+
+        pitch = 0.0f;
+        volume = 0.5f;
+
 
     }
 
@@ -71,6 +82,9 @@ public class SoundObject {
         for(int i = numRings; i > 0; i--) {
             float glowRingSize = displaySize + (i * 8);
             float glowAmount = ((numRings - i) * 5) + 8;
+            if(dragging) {
+                glowAmount *= pulse + 1;
+            }
             p.fill(color, saturation, brightness, glowAmount);
             p.circle(xPos, yPos, glowRingSize);
         }
@@ -138,7 +152,7 @@ public class SoundObject {
 
     public void updateSelectingGlow() {
         if(dragging) {
-            float pulse = (PApplet.sin(p.frameCount * 0.1f) + 1) / 2;
+            pulse = (PApplet.sin(p.frameCount * 0.1f) + 1) / 2;
             firstGlow = 30 + (pulse * 80);
             secondGlow = 20 + (pulse * 80);
             objectOpacity = 255;
@@ -167,11 +181,29 @@ public class SoundObject {
 
     public SoundObject copy(float x, float y) {
         SoundObject copy = new SoundObject(x, y, p, getInstrument(), color);
+        copy.pitch = this.pitch;
+        copy.volume = this.volume;
         return copy;
     }
 
     public void playback() {
         playedTime = p.millis();
+    }
+
+    public float getColor() {
+        return color;
+    }
+
+    public float getPitch() {
+        return pitch;
+    }
+
+    public float getVolume() {
+        return volume;
+    }
+
+    public void setVolume(float volume) {
+        this.volume = volume;
     }
 
 }

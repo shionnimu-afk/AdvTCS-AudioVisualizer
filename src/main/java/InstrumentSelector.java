@@ -127,4 +127,8 @@ public class InstrumentSelector {
         return hoveredColor;
     }
 
+    public Instrument getHoveredInstrument() {
+        return hoveredInstrument;
+    }
+
 }
