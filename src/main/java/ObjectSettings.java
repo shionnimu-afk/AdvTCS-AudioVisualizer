@@ -12,9 +12,17 @@ public class ObjectSettings {
     private float sliderX;
     private float sliderY;
     private float lineLength;
-    private float draggerSize = 30;
+    private float draggerSize = 20;
     private float draggerX;
     private float draggerY;
+    private float subBoxX;
+    private float subBoxY;
+    private float subBoxSize = 55;
+    private float spaceBetweenBoxes = 71.5f;
+    private float pitchBoxX;
+    private float pitchBoxY;
+    private float pitchBoxSize;
+    private float spaceBetweenPitchBoxes;
 
     public ObjectSettings(PApplet p) {
         this.p = p;
@@ -33,6 +41,7 @@ public class ObjectSettings {
             }
             // p.noFill();
             p.pushStyle();
+            p.colorMode(PApplet.HSB, 360, 100, 100, 255);
             p.noStroke();
             p.fill(255);
             p.rect(settingsX, settingsY, width, height, 10);
@@ -40,7 +49,7 @@ public class ObjectSettings {
             sliderX = settingsX + 15;
             sliderY = settingsY + height - 170;
             p.stroke(0);
-            p.strokeWeight(6);
+            p.strokeWeight(4);
             p.line(sliderX, sliderY, sliderX + lineLength, sliderY);
 
             draggerX = sliderX + (selectedObject.getVolume() * lineLength);
@@ -48,6 +57,39 @@ public class ObjectSettings {
             p.noStroke();
             p.fill(100);
             p.circle(draggerX, draggerY, draggerSize);
+
+            subBoxX = settingsX + 15;
+            subBoxY = settingsY + 138;
+
+            for(int i = 0; i < 4; i++) {
+                if(selectedObject.getSubdivisions()[i]) {
+                    p.fill(selectedObject.getColor(), selectedObject.getSaturation(), selectedObject.getBrightness(), selectedObject.getObjectOpacity());
+                }
+                else {
+                    p.fill(100);
+                }
+                p.rect(subBoxX + i*spaceBetweenBoxes, subBoxY, subBoxSize, subBoxSize, 10);
+            }
+
+            if(selectedObject.getInstrument() == Instrument.SYNTH ||
+                    selectedObject.getInstrument() == Instrument.PAD ||
+                    selectedObject.getInstrument() == Instrument.BASS) {
+
+                pitchBoxX = subBoxX;
+                pitchBoxY = subBoxY - 93;
+                pitchBoxSize = 40;
+                spaceBetweenPitchBoxes = pitchBoxSize + 5.9f;
+                p.fill(200f);
+                for(int i = 0; i < 2; i++) {
+                    for(int j = 0; j < 6; j++) {
+                        if(i * 6 + j == selectedObject.getPitch()) {
+                            p.fill(selectedObject.getColor(), selectedObject.getSaturation(), selectedObject.getBrightness(), selectedObject.getObjectOpacity());
+                        }
+                        p.rect(pitchBoxX+j*spaceBetweenPitchBoxes, pitchBoxY+i*(pitchBoxSize+5), pitchBoxSize, pitchBoxSize, 5);
+                        p.fill(200f);
+                    }
+                }
+            }
 
             p.popStyle();
         }
@@ -91,6 +133,62 @@ public class ObjectSettings {
         volume = PApplet.constrain(volume, 0, 1);
         volume = (float) PApplet.round(20 * volume) / 20;
         selectedObject.setVolume(volume);
+    }
+
+    public boolean mouseOnSubs() {
+        for(int i = 0; i < 4; i++) {
+            if(p.mouseX >= subBoxX + i*spaceBetweenBoxes && p.mouseX <= subBoxX + i*spaceBetweenBoxes + subBoxSize) {
+                if(p.mouseY >= subBoxY && p.mouseY <= subBoxY + subBoxSize) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public void updateSubdivisions() {
+        for(int i = 0; i < 4; i++) {
+            if(p.mouseX >= subBoxX + i*spaceBetweenBoxes && p.mouseX <= subBoxX + i*spaceBetweenBoxes + subBoxSize) {
+                if(p.mouseY >= subBoxY && p.mouseY <= subBoxY + subBoxSize) {
+                    selectedObject.setSubdivisions(i);
+                }
+            }
+        }
+    }
+
+    public boolean mouseOnPitch() {
+        if(selectedObject.getInstrument() == Instrument.SYNTH || selectedObject.getInstrument() == Instrument.PAD || selectedObject.getInstrument() == Instrument.BASS) {
+            for(int i = 0; i < 2; i++) {
+                for(int j = 0; j < 6; j++) {
+                    float x = pitchBoxX + j * spaceBetweenPitchBoxes;
+                    float y = pitchBoxY + i * (pitchBoxSize + 5);
+                    if(p.mouseX >= x && p.mouseX <= x + pitchBoxSize) {
+                        if(p.mouseY >= y && p.mouseY <= y + pitchBoxSize) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public void updatePitch() {
+        if(selectedObject.getInstrument() == Instrument.SYNTH || selectedObject.getInstrument() == Instrument.PAD || selectedObject.getInstrument() == Instrument.BASS) {
+            for(int i = 0; i < 2; i++) {
+                for(int j = 0; j < 6; j++) {
+                    float x = pitchBoxX + j * spaceBetweenPitchBoxes;
+                    float y = pitchBoxY + i * (pitchBoxSize + 5);
+                    if(p.mouseX >= x && p.mouseX <= x + pitchBoxSize) {
+                        if(p.mouseY >= y && p.mouseY <= y + pitchBoxSize) {
+                            int pitch = (i * 6) + j;
+                            selectedObject.setPitch(pitch);
+                            return;
+                        }
+                    }
+                }
+            }
+        }
     }
 
 }

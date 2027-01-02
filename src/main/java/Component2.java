@@ -31,7 +31,7 @@ public class Component2 {
 
     private ArrayList<ArrayList<SoundObject>> columns;
 
-    private int bpm = 200;
+    private int bpm = 80;
     private int currentColumn = 0;
     private float columnStepDuration;
     private float nextStep;
@@ -68,6 +68,8 @@ public class Component2 {
 
     private int counter;
 
+    private int curSubdivision = 0;
+
 
 
 
@@ -88,7 +90,7 @@ public class Component2 {
 
         counter = 0;
 
-        columnStepDuration = 60000f/bpm;
+        columnStepDuration = 60000f / bpm / 4;
         nextStep = p.millis();
 
 
@@ -162,6 +164,12 @@ public class Component2 {
                 if(objectSettings.mouseOnVolume()) {
                     draggingVolume = true;
                 }
+                else if(objectSettings.mouseOnSubs()) {
+                    objectSettings.updateSubdivisions();
+                }
+                else if(objectSettings.mouseOnPitch()) {
+                    objectSettings.updatePitch();
+                }
                 return;
             }
             objectSettings.close();
@@ -186,7 +194,7 @@ public class Component2 {
         for(int i = 0; i < soundObjects.size(); i++) {
             SoundObject cur = soundObjects.get(i);
             if(xPos > (cur.getxPos() - cur.getSize()) && xPos < (cur.getxPos() + cur.getSize())) {
-                if(yPos > (cur.getyPos() - cur.getSize()) && yPos < (cur.getyPos() + cur.getSize())) {
+                if(yPos > (cur.getDisplayY() - cur.getSize()) && yPos < (cur.getDisplayY() + cur.getSize())) {
                     selectedObject = cur;
                     pressX = xPos;
                     pressY = yPos;
@@ -314,7 +322,11 @@ public class Component2 {
         }
         if(p.millis() > nextStep) {
             playColumn(currentColumn);
-            currentColumn++;
+            curSubdivision++;
+            if(curSubdivision >= 4) {
+                curSubdivision = 0;
+                currentColumn++;
+            }
             if(currentColumn >= numColumns) {
                 currentColumn = 0;
             }
@@ -329,8 +341,10 @@ public class Component2 {
     public void playColumn(int colNum) {
         ArrayList<SoundObject> column = columns.get(colNum);
         for(SoundObject obj : column) {
-            playSound(obj);
-            obj.playback();
+            if(obj.getSubdivisions()[curSubdivision]) {
+                playSound(obj);
+                obj.playback();
+            }
         }
     }
 
@@ -370,7 +384,6 @@ public class Component2 {
 
     public void playSound(SoundObject obj) {
         float rate = PApplet.pow(2, obj.getPitch() / 12f);
-        System.out.println(obj.getVolume());
         playSound(obj.getInstrument(), rate, (obj.getVolume() * obj.getVolume()));
     }
 

@@ -22,7 +22,7 @@ public class Main extends PApplet {
 
     public void settings() {
         // size(1200, 600);
-        fullScreen();
+        fullScreen(P2D);
     }
 
     public void setup() {

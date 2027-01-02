@@ -6,7 +6,7 @@ public class SoundObject {
     private Instrument instrument;
 
     private String shape;
-    private int size = 30;
+    private float size = 30;
 
     private float xPos;
     private float yPos;
@@ -35,7 +35,12 @@ public class SoundObject {
     private float pitch;
     private float volume;
 
-    private boolean[] subdivisions = new boolean[4];
+    private boolean[] subdivisions = {true, false, false, false};
+
+    private float floatPhase;
+    private float floatOffset;
+
+    private float displayY;
 
 
     public SoundObject(float xPos, float yPos, PApplet p, Instrument instrument, float color) {
@@ -47,7 +52,7 @@ public class SoundObject {
         objectOpacity = 255;
         firstGlow = 30;
         secondGlow = 20;
-        column = (int)(p.mouseX/columnWidth);
+        column = (int) (p.mouseX / columnWidth);
         this.instrument = instrument;
         this.color = color;
 
@@ -59,11 +64,15 @@ public class SoundObject {
         pitch = 0.0f;
         volume = 0.5f;
 
+        floatPhase = p.random(PApplet.TWO_PI);
 
     }
 
     public void draw() {
+        size = 25 + 35 * volume;
         updatePosition();
+        floatOffset = PApplet.sin(p.millis() * 0.002f + floatPhase) * 6;
+        displayY = yPos + floatOffset;
         if(dragging) {
             updateSelectingGlow();
         }
@@ -86,12 +95,12 @@ public class SoundObject {
                 glowAmount *= pulse + 1;
             }
             p.fill(color, saturation, brightness, glowAmount);
-            p.circle(xPos, yPos, glowRingSize);
+            p.circle(xPos, displayY, glowRingSize);
         }
         
     }
 
-    public int getSize() {
+    public float getSize() {
         return size;
     }
 
@@ -101,6 +110,10 @@ public class SoundObject {
 
     public float getyPos() {
         return yPos;
+    }
+
+    public float getDisplayY() {
+        return displayY;
     }
 
     public void setDragging(boolean dragging) {
@@ -120,11 +133,8 @@ public class SoundObject {
             targetY = p.mouseY;
 
         }
-
         xPos += 0.1f * (targetX - xPos);
         yPos += 0.1f * (targetY - yPos);
-
-
     }
 
     public void drawObject() {
@@ -145,7 +155,7 @@ public class SoundObject {
         addGlowEffect();
 
         p.fill(color, saturation, brightness, objectOpacity);
-            p.circle(xPos, yPos, displaySize);
+            p.circle(xPos, displayY, displaySize);
 
             p.popStyle();
     }
@@ -156,7 +166,6 @@ public class SoundObject {
             firstGlow = 30 + (pulse * 80);
             secondGlow = 20 + (pulse * 80);
             objectOpacity = 255;
-            System.out.println(column);
         }
     }
 
@@ -183,6 +192,7 @@ public class SoundObject {
         SoundObject copy = new SoundObject(x, y, p, getInstrument(), color);
         copy.pitch = this.pitch;
         copy.volume = this.volume;
+        copy.subdivisions = this.subdivisions;
         return copy;
     }
 
@@ -206,4 +216,27 @@ public class SoundObject {
         this.volume = volume;
     }
 
+    public boolean[] getSubdivisions() {
+        return subdivisions;
+    }
+
+    public void setSubdivisions(int i) {
+        subdivisions[i] = !subdivisions[i];
+    }
+
+    public float getSaturation() {
+        return saturation;
+    }
+
+    public float getBrightness() {
+        return brightness;
+    }
+
+    public float getObjectOpacity() {
+        return objectOpacity;
+    }
+
+    public void setPitch(float pitch) {
+        this.pitch = pitch;
+    }
 }
