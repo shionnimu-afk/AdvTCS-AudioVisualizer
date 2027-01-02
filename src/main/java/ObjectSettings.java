@@ -42,20 +42,21 @@ public class ObjectSettings {
             // p.noFill();
             p.pushStyle();
             p.colorMode(PApplet.HSB, 360, 100, 100, 255);
-            p.noStroke();
-            p.fill(255);
-            p.rect(settingsX, settingsY, width, height, 10);
+            p.stroke(0, 0, 100, 50);
+            p.strokeWeight(1);
+            p.fill(0, 0, 20, 200);
+            p.rect(settingsX, settingsY, width, height, 20);
 
             sliderX = settingsX + 15;
             sliderY = settingsY + height - 170;
-            p.stroke(0);
+            p.stroke(0, 0, 100, 45);
             p.strokeWeight(4);
             p.line(sliderX, sliderY, sliderX + lineLength, sliderY);
 
             draggerX = sliderX + (selectedObject.getVolume() * lineLength);
             draggerY = sliderY;
             p.noStroke();
-            p.fill(100);
+            p.fill(selectedObject.getColor(), selectedObject.getSaturation(), selectedObject.getBrightness(), selectedObject.getObjectOpacity());
             p.circle(draggerX, draggerY, draggerSize);
 
             subBoxX = settingsX + 15;
@@ -66,7 +67,9 @@ public class ObjectSettings {
                     p.fill(selectedObject.getColor(), selectedObject.getSaturation(), selectedObject.getBrightness(), selectedObject.getObjectOpacity());
                 }
                 else {
-                    p.fill(100);
+                    p.fill(0, 0, 100, 20);
+                    p.stroke(0, 0, 100, 20);
+                    p.strokeWeight(0.7f);
                 }
                 p.rect(subBoxX + i*spaceBetweenBoxes, subBoxY, subBoxSize, subBoxSize, 10);
             }
@@ -79,14 +82,17 @@ public class ObjectSettings {
                 pitchBoxY = subBoxY - 93;
                 pitchBoxSize = 40;
                 spaceBetweenPitchBoxes = pitchBoxSize + 5.9f;
-                p.fill(200f);
+                p.strokeWeight(0.7f);
                 for(int i = 0; i < 2; i++) {
                     for(int j = 0; j < 6; j++) {
                         if(i * 6 + j == selectedObject.getPitch()) {
-                            p.fill(selectedObject.getColor(), selectedObject.getSaturation(), selectedObject.getBrightness(), selectedObject.getObjectOpacity());
+                            p.fill(selectedObject.getColor(), selectedObject.getSaturation(), selectedObject.getBrightness(), selectedObject.getObjectOpacity() - 50);
+                        }
+                        else {
+                            p.fill(0, 0, 100, 20);
+                            p.stroke(0, 0, 100, 20);
                         }
                         p.rect(pitchBoxX+j*spaceBetweenPitchBoxes, pitchBoxY+i*(pitchBoxSize+5), pitchBoxSize, pitchBoxSize, 5);
-                        p.fill(200f);
                     }
                 }
             }

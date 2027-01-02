@@ -2,6 +2,7 @@ import processing.core.PApplet;
 import processing.core.PShape;
 import processing.sound.Sound;
 import processing.sound.SoundFile;
+import processing.core.PFont;
 
 import java.util.ArrayList;
 
@@ -10,19 +11,22 @@ public class Component2 {
     private PApplet p;
     private ArrayList<SoundObject> soundObjects;
 
+    private float middleX;
+    private float middleY;
+
     private int numColumns = 16;
 
     private SoundFile[] kicks = new SoundFile[8];
     private SoundFile[] hihats = new SoundFile[8];
     private SoundFile[] snares = new SoundFile[8];
-
     private SoundFile[] claps = new SoundFile[16];
-
     private SoundFile[] basses = new SoundFile[8];
     private SoundFile[] synths = new SoundFile[16];
     private SoundFile[] pads = new SoundFile[16];
     private SoundFile[] whooshes = new SoundFile[16];
     private SoundFile clap2;
+
+   // private SoundFile
 
     private CreationHub hub;
 
@@ -70,11 +74,16 @@ public class Component2 {
 
     private int curSubdivision = 0;
 
+    private PFont font;
+
 
 
 
     public Component2(PApplet p) {
         this.p = p;
+        font = p.createFont("Avenir Next", 24);
+        middleX = p.width / 2f;
+        middleY = p.height / 2f;
         p.background(0);
         p.stroke(255,255,255);
         soundObjects = new ArrayList<SoundObject>();
@@ -148,6 +157,8 @@ public class Component2 {
             isPlaying = !isPlaying;
 
             if(isPlaying) {
+                currentColumn = 0;
+                curSubdivision = 0;
                 nextStep = p.millis();
             }
         }
@@ -189,6 +200,10 @@ public class Component2 {
                     return;
                 }
             }
+        }
+
+        if(changeInTempo() != 0) {
+            addTempo(changeInTempo());
         }
 
         for(int i = 0; i < soundObjects.size(); i++) {
@@ -287,6 +302,7 @@ public class Component2 {
             objectSettings.updateVolume();
         }
         objectSettings.draw();
+        drawTempo();
     }
 
     public void drawSoundObjects() {
@@ -466,7 +482,7 @@ public class Component2 {
 
     public void drawTrashcan() {
         p.shapeMode(PApplet.CENTER);
-        p.shape(trashIcon, 40, 860, 50, 50);
+        p.shape(trashIcon, 110, 850, 50, 50);
     }
 
     public void checkDragging() {
@@ -477,5 +493,35 @@ public class Component2 {
                 currentlyDragging = true;
             }
         }
+    }
+
+    public void drawTempo() {
+        p.textFont(font);
+        p.textSize(40);
+        p.textAlign(PApplet.CENTER, PApplet.CENTER);
+        p.text(bpm, middleX, 850);
+        p.textSize(15);
+        p.text("BPM", middleX, 880);
+        p.textSize(30);
+        p.text("-", middleX-60, 850);
+        p.text("+", middleX+60, 850);
+    }
+
+    public int changeInTempo() {
+        if(p.mouseY >= 825 && p.mouseY <= 875) {
+            if(p.mouseX >= middleX + 35 && p.mouseX <= middleX + 85) {
+                return 5;
+            }
+            if(p.mouseX >= middleX - 85 && p.mouseX <= middleX - 35) {
+                return -5;
+            }
+        }
+        return 0;
+    }
+
+    public void addTempo(int tempo) {
+        bpm += tempo;
+        bpm = PApplet.constrain(bpm, 40, 280);
+        columnStepDuration = 60000f / bpm / 4;
     }
 }
